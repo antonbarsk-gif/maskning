@@ -1,0 +1,23 @@
+# Runtime data and uploaded documents
+data/
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+
+# Generated sample/export files
+sample_docs/*.pdf
+
+# Local/editor files
+.env
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

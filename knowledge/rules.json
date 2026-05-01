@@ -1,0 +1,85 @@
+{
+  "disclaimer": "Detta är ett tekniskt beslutsstöd. Det gör inte en juridiskt bindande sekretessprövning. Kontrollera alltid maskeringen innan utlämnande.",
+  "categories": {
+    "direct_personal_data": [
+      "Namn",
+      "Personnummer",
+      "Samordningsnummer",
+      "Adress",
+      "Telefonnummer",
+      "E-post",
+      "IP-adress",
+      "Registreringsnummer",
+      "Kundnummer/ärendenummer om det kan kopplas till person",
+      "Bankuppgifter",
+      "Signaturer"
+    ],
+    "gdpr_article_9_sensitive": [
+      "Etniskt ursprung",
+      "Politiska åsikter",
+      "Religiös eller filosofisk övertygelse",
+      "Medlemskap i fackförening",
+      "Hälsa",
+      "Sexualliv",
+      "Sexuell läggning",
+      "Genetiska uppgifter",
+      "Biometriska uppgifter för entydig identifiering"
+    ],
+    "extra_protected": [
+      "Personnummer",
+      "Samordningsnummer",
+      "Skyddade personuppgifter",
+      "Uppgifter om barn",
+      "Ekonomiska uppgifter",
+      "Inloggningsuppgifter",
+      "Säkerhetsuppgifter",
+      "Uppgifter om sociala förhållanden",
+      "Uppgifter om HR/personalärenden",
+      "Uppgifter om arbetsförmåga, sjukfrånvaro, rehabilitering"
+    ],
+    "criminal_offence_data": [
+      "Brottsmisstanke",
+      "Dom",
+      "Straff",
+      "Häktning",
+      "Beslag",
+      "Polisanmälan",
+      "Utredning om konkret brott"
+    ]
+  },
+  "osl_rules": [
+    {
+      "regel_id": "OSL_TEMPLATE_PERSONLIGA_FORHALLANDEN",
+      "namn": "Personliga förhållanden - verksamhetsspecifik prövning",
+      "källa": "Offentlighets- och sekretesslag (2009:400), Riksdagen",
+      "lagrum": "Verksamhetsområde måste anges innan konkret lagrum används",
+      "beskrivning": "Mallregel för uppgifter om enskilds personliga förhållanden där sekretess kan bero på verksamhet och skaderekvisit.",
+      "exempel": ["hälsotillstånd", "sociala förhållanden", "adress i utsatt kontext"],
+      "risknivå": "HIGH",
+      "rekommenderad standardåtgärd": "REVIEW",
+      "kräver_mänsklig_prövning": true
+    },
+    {
+      "regel_id": "OSL_TEMPLATE_PERSONAL_HR",
+      "namn": "Personal- och HR-relaterade uppgifter",
+      "källa": "Offentlighets- och sekretesslag (2009:400), Riksdagen",
+      "lagrum": "Exempelvis OSL 39 kap. beroende på myndighet och ärendetyp",
+      "beskrivning": "HR, personalsocial verksamhet, sjukfrånvaro, rehabilitering och arbetsförmåga bör flaggas för manuell prövning.",
+      "exempel": ["rehabplan", "sjukfrånvaro", "omplacering", "personalsocial kontakt"],
+      "risknivå": "HIGH",
+      "rekommenderad standardåtgärd": "REVIEW",
+      "kräver_mänsklig_prövning": true
+    },
+    {
+      "regel_id": "OSL_TEMPLATE_BROTT_DOMSTOL_POLIS",
+      "namn": "Brott, domstol och polisiär kontext",
+      "källa": "Offentlighets- och sekretesslag (2009:400), GDPR artikel 10, IMY",
+      "lagrum": "Verksamhetsspecifik prövning krävs",
+      "beskrivning": "Uppgifter om brottsmisstanke, dom, åtal, häktning eller polisanmälan är högrisk och kräver alltid mänsklig granskning.",
+      "exempel": ["misstänkt för misshandel", "polisanmälan", "åtal", "dom"],
+      "risknivå": "VERY_HIGH",
+      "rekommenderad standardåtgärd": "REVIEW",
+      "kräver_mänsklig_prövning": true
+    }
+  ]
+}
