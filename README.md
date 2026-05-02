@@ -18,6 +18,8 @@ Systemet är ett tekniskt beslutsstöd. Det gör inte en juridiskt bindande sekr
 - Efterkontroll som extraherar text ur exporten och letar efter maskerade termer.
 - Audit trail utan full dokumenttext.
 - Lokal kunskapsbank i `knowledge/`.
+- NeMo-inspirerad post-processing som konsoliderar dubbletter/överlappande träffar.
+- Text-preview med strategierna `redact`, `annotate` och `hash` för testdata/granskning.
 
 ## Installera och starta
 
@@ -76,6 +78,18 @@ Filen hamnar i `sample_docs/syntetiskt_arende.pdf`.
 cd backend
 pytest ..\tests
 ```
+
+## Text-preview
+
+Utöver säker PDF-export finns ett text-preview-endpoint för testdata och granskning:
+
+```text
+GET /api/documents/{document_id}/text-preview?strategy=redact
+GET /api/documents/{document_id}/text-preview?strategy=annotate
+GET /api/documents/{document_id}/text-preview?strategy=hash
+```
+
+Detta påverkar inte PDF-exporten. PDF-exporten använder fortfarande riktig redaction.
 
 ## Säkerhets- och integritetsbegränsningar
 

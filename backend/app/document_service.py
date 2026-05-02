@@ -7,9 +7,10 @@ import fitz
 from PIL import Image
 
 from app.config import ALLOWED_EXTENSIONS, DISCLAIMER, MAX_UPLOAD_BYTES
-from app.models import DocumentSummary, PageText
+from app.models import DocumentSummary, Finding, PageText
 from app.ocr_service import OcrService
 from app.pii_detection.llm_detector import LlmDetector
+from app.pii_detection.postprocessor import consolidate_findings
 from app.pii_detection.privacy_filter_detector import PrivacyFilterDetector
 from app.pii_detection.regex_detectors import detect_regex, merge_findings
 from app.pii_detection.rules_engine import RulesEngine
@@ -41,7 +42,7 @@ class DocumentService:
         all_findings = []
         for page_text in pages:
             all_findings.extend(detect_regex(document_id, page_text.page, page_text.text, page_text.words))
-        findings = self.rules.apply_review_logic(merge_findings(all_findings))
+        findings = consolidate_findings(self.rules.apply_review_logic(merge_findings(all_findings)))
         warnings = list(dict.fromkeys(warnings))
         self.store.write_json(document_id, "meta.json", {"id": document_id, "filename": filename, "status": "FAST_READY", "pages": len(pages), "warnings": warnings})
         self.store.write_json(document_id, "pages.json", [p.model_dump() for p in pages])
@@ -73,7 +74,8 @@ class DocumentService:
 
         enriched = self.rules.apply_review_logic(deep_findings)
         merged = self._merge_preserving_existing(existing, [f.model_dump(mode="json") for f in enriched])
-        self.store.write_json(document_id, "findings.json", merged)
+        consolidated = consolidate_findings([Finding.model_validate(item) for item in merged])
+        self.store.write_json(document_id, "findings.json", [f.model_dump(mode="json") for f in consolidated])
         meta["status"] = "READY"
         meta["warnings"] = list(dict.fromkeys(warnings))
         self.store.write_json(document_id, "meta.json", meta)

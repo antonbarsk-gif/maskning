@@ -8,6 +8,7 @@ from fastapi import Depends, FastAPI, File, Header, HTTPException, Query, Upload
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 
+from app.anonymization.text_preview import build_text_preview
 from app.audit.audit_service import AuditService
 from app.config import APP_TOKEN, DISCLAIMER
 from app.document_service import DocumentService
@@ -159,3 +160,26 @@ def download_export(document_id: str):
 @app.get("/api/documents/{document_id}/audit", dependencies=[Depends(require_local_token)])
 def get_audit(document_id: str):
     return audit.list_for_document(document_id)
+
+
+@app.get("/api/documents/{document_id}/text-preview", dependencies=[Depends(require_local_token)])
+def get_text_preview(document_id: str, strategy: str = Query(default="redact"), scope: str = Query(default="all")):
+    if strategy not in {"redact", "annotate", "hash"}:
+        raise HTTPException(status_code=400, detail="Ogiltig strategi. Använd redact, annotate eller hash.")
+    pages = store.read_json(document_id, "pages.json", [])
+    findings = [Finding.model_validate(f) for f in store.read_json(document_id, "findings.json", [])]
+    if scope == "approved":
+        findings = [f for f in findings if f.status in {"APPROVED", "MANUAL"}]
+    else:
+        findings = [f for f in findings if f.status != "REJECTED"]
+    return {
+        "strategy": strategy,
+        "scope": scope,
+        "pages": [
+            {
+                "page": page["page"],
+                "text": build_text_preview(page["text"], [f for f in findings if f.page == page["page"]], strategy=strategy, salt=document_id),
+            }
+            for page in pages
+        ],
+    }
